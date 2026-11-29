@@ -1,9 +1,10 @@
 {
   "_help": "Alt text and captions for every photo in src/assets/photos. The key is the file name.",
-  "headshot-1.png": { "alt": "Stefano Di Rico, smiling with arms folded, wearing glasses and a black T-shirt" },
   "headshot-3.png": { "alt": "Stefano Di Rico laughing with arms folded, wearing glasses and a black T-shirt" },
   "headshot-4.png": { "alt": "Head and shoulders portrait of Stefano Di Rico, smiling, in glasses and a black T-shirt" },
-  "headshot-5.png": { "alt": "Head and shoulders portrait of Stefano Di Rico looking straight at the camera" },
+  "headshot-portrait.jpg": { "alt": "Close-up portrait of Stefano Di Rico, smiling, in glasses against a soft blue background" },
+  "podcast-studio.jpg": { "alt": "Stefano Di Rico talking at a studio microphone while recording Creating Your Ladder" },
+  "million-pressures.jpg": { "alt": "Stefano Di Rico in a YoungMinds hoodie holding a campaign poster quoting a young person on the pressures they face" },
   "headshot-green.jpg": { "alt": "Stefano Di Rico in a black hoodie against a green background" },
   "podcast-hero.jpg": { "alt": "Stefano Di Rico mid-conversation at a studio microphone, recording Creating Your Ladder" },
   "podcast-bts.jpg": { "alt": "Behind the scenes of a Creating Your Ladder recording: Stefano in an armchair, seen past a camera and its monitor" },

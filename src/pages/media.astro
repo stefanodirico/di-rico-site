@@ -6,9 +6,11 @@ import { crumbs, PERSON_ID } from '../lib/schema';
 const words = (s: string) => s.trim().split(/\s+/).length;
 const long = site.bios.long.join(' ');
 const shots = [
-  ['headshot-4.png', 'stefano-di-rico-headshot-4.png'], ['headshot-5.png', 'stefano-di-rico-headshot-5.png'],
-  ['headshot-3.png', 'stefano-di-rico-headshot-3.png'],
-  ['headshot-green.jpg', 'stefano-di-rico-headshot-green.jpg'],
+  ['headshot-4.png', 'stefano-di-rico-headshot-4.png'], ['headshot-3.png', 'stefano-di-rico-headshot-3.png'],
+  ['headshot-portrait.jpg', 'stefano-di-rico-headshot-portrait.jpg'], ['headshot-green.jpg', 'stefano-di-rico-headshot-green.jpg'],
+];
+const photos = [
+  ['podcast-studio.jpg', 'stefano-di-rico-podcast.jpg'], ['million-pressures.jpg', 'stefano-di-rico-youngminds.jpg'],
 ];
 const profile = { '@type': 'ProfilePage', '@id': 'https://di-rico.com/media/#profile', mainEntity: { '@id': PERSON_ID }, name: 'Stefano Di Rico press kit' };
 ---
@@ -55,12 +57,21 @@ const profile = { '@type': 'ProfilePage', '@id': 'https://di-rico.com/media/#pro
 
         <section class="sec" id="headshots" aria-labelledby="hs-h">
           <h2 class="sec-h" id="hs-h">Headshots</h2>
-          <p style="margin:6px 0 24px">Free to use alongside editorial coverage or an event listing. The first three have a transparent background.</p>
+          <p style="margin:6px 0 24px">Free to use alongside editorial coverage or an event listing. The first two have a transparent background.</p>
           <ul class="shots">
             {shots.map(([name, file]) => (
               <li class="shot">
                 <Pic name={name} widths={[200, 400]} sizes="200px" />
                 <a href={u('/press/' + file)} download>Download {file.endsWith('.png') ? 'PNG' : 'JPG'}</a>
+              </li>
+            ))}
+          </ul>
+          <h3 class="hand" style="font-size:1.75rem;margin:34px 0 14px">Photos</h3>
+          <ul class="shots photos">
+            {photos.map(([name, file]) => (
+              <li class="shot">
+                <Pic name={name} widths={[260, 520]} sizes="260px" />
+                <a href={u('/press/' + file)} download>Download JPG</a>
               </li>
             ))}
           </ul>
