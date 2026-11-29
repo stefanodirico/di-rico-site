@@ -52,9 +52,15 @@ const tilts = [-2.5, 2, 1.5, -2];
 
     <Recorder episodes={episodes} />
 
-    <ul class="tapes" style="margin-top:44px">
-      {episodes.map((ep, i) => <Tape ep={ep} i={i} player />)}
-    </ul>
+    <div class="slider" data-slider style="margin-top:44px">
+      <div class="slide-ctl js-only" data-slide-ctl>
+        <button type="button" class="key" data-slide="-1" aria-controls="tape-row"><span aria-hidden="true">←</span> Newer</button>
+        <button type="button" class="key" data-slide="1" aria-controls="tape-row">Older <span aria-hidden="true">→</span></button>
+      </div>
+      <ul class="tapes" id="tape-row" aria-label="Episodes, newest first">
+        {episodes.map((ep, i) => <Tape ep={ep} i={i} player />)}
+      </ul>
+    </div>
     <p class="row" style="margin-top:28px;gap:8px 20px">
       <a class="lnk" href={u('/podcast')}>All episodes and show notes</a>
       <a class="lnk" href={site.podcast.spotify} rel="noopener">Spotify</a>
@@ -192,7 +198,7 @@ const tilts = [-2.5, 2, 1.5, -2];
       <div class="note blue" style="--r:1deg">
         <span class="tape" style="background:rgba(255,255,255,.9)" aria-hidden="true"></span>
         <h2>Journalists</h2>
-        <p>Comment on youth mental health, exams, education and careers. Bios, headshots and a suggested introduction are in the press kit.</p>
+        <p>Comment on youth mental health, exams, education and careers. Bios and headshots are in the press kit.</p>
         <p class="row"><a class="btn" href={mail('press')}>Request comment</a><a class="lnk" href={u('/media')}>Open the press kit</a></p>
       </div>
     </div>

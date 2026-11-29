@@ -7,14 +7,14 @@ const words = (s: string) => s.trim().split(/\s+/).length;
 const long = site.bios.long.join(' ');
 const shots = [
   ['headshot-4.png', 'stefano-di-rico-headshot-4.png'], ['headshot-5.png', 'stefano-di-rico-headshot-5.png'],
-  ['headshot-2.png', 'stefano-di-rico-headshot-2.png'], ['headshot-3.png', 'stefano-di-rico-headshot-3.png'],
+  ['headshot-3.png', 'stefano-di-rico-headshot-3.png'],
   ['headshot-green.jpg', 'stefano-di-rico-headshot-green.jpg'],
 ];
 const profile = { '@type': 'ProfilePage', '@id': 'https://di-rico.com/media/#profile', mainEntity: { '@id': PERSON_ID }, name: 'Stefano Di Rico press kit' };
 ---
 <Base
   title="Media and press kit | Stefano Di Rico"
-  description="Press kit for Stefano Di Rico: bios at 50, 100 and 250 words, headshots to download, a suggested introduction for hosts, and where he has featured."
+  description="Press kit for Stefano Di Rico: bios at 50, 100 and 250 words, headshots to download and where he has featured."
   path="/media/" og="media" current="/media" schema={[profile, crumbs([['Home', '/'], ['Media', '/media/']])]}>
   <div class="wrap" style="padding-bottom:72px">
     <nav class="crumb" aria-label="Breadcrumb"><a href={u('/')}>Home</a> / Media</nav>
@@ -36,11 +36,6 @@ const profile = { '@type': 'ProfilePage', '@id': 'https://di-rico.com/media/#pro
         <section class="sheet" id="bios" aria-labelledby="bios-h">
           <h2 class="sec-h" id="bios-h" style="margin-bottom:22px">Bios</h2>
           <div class="bio">
-            <h3>Suggested introduction for hosts</h3>
-            <p id="bio-intro" class="lead">{site.bios.intro}</p>
-            <button type="button" class="ghost copy js-only" data-copy="#bio-intro">Copy introduction</button>
-          </div>
-          <div class="bio" style="margin-top:30px">
             <h3>Short bio ({words(site.bios.short)} words)</h3>
             <p id="bio-50">{site.bios.short}</p>
             <button type="button" class="ghost copy js-only" data-copy="#bio-50">Copy short bio</button>
@@ -60,7 +55,7 @@ const profile = { '@type': 'ProfilePage', '@id': 'https://di-rico.com/media/#pro
 
         <section class="sec" id="headshots" aria-labelledby="hs-h">
           <h2 class="sec-h" id="hs-h">Headshots</h2>
-          <p style="margin:6px 0 24px">Free to use alongside editorial coverage or an event listing. The first four have a transparent background.</p>
+          <p style="margin:6px 0 24px">Free to use alongside editorial coverage or an event listing. The first three have a transparent background.</p>
           <ul class="shots">
             {shots.map(([name, file]) => (
               <li class="shot">

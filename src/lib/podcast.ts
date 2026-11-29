@@ -57,11 +57,14 @@ function shape(show: any, raw: any[]): { show: any; episodes: Episode[] } {
     const date = new Date(r.pubDate);
     const s = secs(String(r.duration));
     const html = tidy(r.description || '');
-    const text = sanitizeHtml(html, { allowedTags: [], allowedAttributes: {} }).replace(/\s+/g, ' ').trim();
+    // Keep a space where block tags end, so a heading does not run into the next sentence.
+    const text = sanitizeHtml(html.replace(/(<\/(?:p|h[1-6]|li|div|strong)>|<br\s*\/?>)/gi, '$1 '), { allowedTags: [], allowedAttributes: {} }).replace(/\s+/g, ' ').trim();
+    // The feed often opens with "<Guest> on Creating Your Ladder with Stefano Di Rico"; the card line should start after it.
+    const opener = text.replace(/^[^.?!]*?\bon Creating Your Ladder with Stefano Di Rico\b[\s:.,-]*/i, '');
     const hrs = Math.floor(s / 3600), mins = Math.round((s % 3600) / 60);
     return {
       guid: r.guid, number: Number(r.episode) || i + 1, slug: extra.slug || slug, guest: extra.guest || guest,
-      headline: extra.headline || headline, fullTitle: r.title, line: extra.line || text.split(/(?<=[.?!])\s/)[0],
+      headline: extra.headline || headline, fullTitle: r.title, line: extra.line || opener.split(/(?<=[.?!])\s/)[0],
       date, isoDate: date.toISOString(),
       dateLabel: date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/London' }),
       duration: String(r.duration), seconds: s,

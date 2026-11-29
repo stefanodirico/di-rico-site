@@ -1,7 +1,6 @@
 {
   "_help": "Alt text and captions for every photo in src/assets/photos. The key is the file name.",
   "headshot-1.png": { "alt": "Stefano Di Rico, smiling with arms folded, wearing glasses and a black T-shirt" },
-  "headshot-2.png": { "alt": "Stefano Di Rico standing with hands on hips, wearing glasses and a black T-shirt" },
   "headshot-3.png": { "alt": "Stefano Di Rico laughing with arms folded, wearing glasses and a black T-shirt" },
   "headshot-4.png": { "alt": "Head and shoulders portrait of Stefano Di Rico, smiling, in glasses and a black T-shirt" },
   "headshot-5.png": { "alt": "Head and shoulders portrait of Stefano Di Rico looking straight at the camera" },

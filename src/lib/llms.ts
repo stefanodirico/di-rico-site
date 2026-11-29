@@ -13,7 +13,7 @@ export async function llms(full: boolean): Promise<string> {
     `- [Home](${ORIGIN}/): overview, podcast, work and experience ladder`,
     `- [About](${ORIGIN}/about/): biography`,
     `- [Speaking](${ORIGIN}/speaking/): topics, formats, past talks and how to book`,
-    `- [Media and press kit](${ORIGIN}/media/): bios at 50, 100 and 250 words, headshots and a suggested introduction`,
+    `- [Media and press kit](${ORIGIN}/media/): bios at 50, 100 and 250 words, and headshots`,
     `- [Work](${ORIGIN}/work/): campaigns and projects`,
     `- [My Experience Ladder](${ORIGIN}/experience-ladder/): full experience, newest first`,
     `- [Podcast: ${p.title}](${ORIGIN}/podcast/): every episode with show notes`, '');

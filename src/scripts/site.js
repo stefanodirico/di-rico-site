@@ -101,6 +101,30 @@ if (pass) {
   });
 }
 
+/* ---------- tape slider: one row, arrow keys move a screenful at a time ---------- */
+$$('[data-slider]').forEach((box) => {
+  const row = $('.tapes', box), ctl = $('[data-slide-ctl]', box);
+  if (!row || !ctl) return;
+  const [prev, next] = $$('[data-slide]', ctl);
+  const sync = () => {
+    const max = row.scrollWidth - row.clientWidth;
+    ctl.hidden = max < 2;
+    // aria-disabled rather than disabled, so keyboard focus is not lost at either end.
+    prev.setAttribute('aria-disabled', String(row.scrollLeft < 2));
+    next.setAttribute('aria-disabled', String(row.scrollLeft > max - 2));
+  };
+  $$('[data-slide]', ctl).forEach((btn) => btn.addEventListener('click', () => {
+    if (btn.getAttribute('aria-disabled') === 'true') return;
+    const first = row.firstElementChild;
+    const step = first ? first.getBoundingClientRect().width + (parseFloat(getComputedStyle(row).columnGap) || 0) : row.clientWidth;
+    const n = Math.max(1, Math.floor((row.clientWidth + 1) / step));
+    row.scrollBy({ left: Number(btn.dataset.slide) * n * step, behavior: reduce ? 'auto' : 'smooth' });
+  }));
+  row.addEventListener('scroll', sync, { passive: true });
+  addEventListener('resize', sync);
+  sync();
+});
+
 /* ---------- recorder ---------- */
 const deck = $('[data-recorder]');
 if (deck) {
@@ -121,6 +145,12 @@ if (deck) {
     $('[data-r-total]', deck).textContent = fmt(Number(e.secs));
     $('[data-r-page]', deck).href = e.el.href;
     tapes.forEach((t, k) => t.classList.toggle('is-on', k === i));
+    // Keep the tape in the recorder visible on the sliding row, without moving the page.
+    const li = e.el.closest('li'), row = li && li.closest('.tapes');
+    if (row && row.scrollWidth > row.clientWidth + 1) {
+      const a = li.getBoundingClientRect(), b = row.getBoundingClientRect();
+      if (a.left < b.left || a.right > b.right) row.scrollBy({ left: a.left + a.width / 2 - (b.left + b.width / 2), behavior: reduce ? 'auto' : 'smooth' });
+    }
   };
   const paint = () => {
     const e = eps[i]; const total = audio.duration || Number(e.secs) || 1;
