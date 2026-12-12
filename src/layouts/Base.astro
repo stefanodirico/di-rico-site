@@ -97,8 +97,8 @@ const analytics = site.analytics?.provider && site.analytics?.id ? site.analytic
   </div>
 </footer>
 <div class="consent" data-consent hidden role="dialog" aria-labelledby="consent-h" aria-describedby="consent-p">
-  <h2 id="consent-h">Cookies on this site</h2>
-  <p id="consent-p">This site works without cookies. With your permission it can also load embedded players from Spotify and YouTube{analytics && analytics.provider === 'ga4' ? ', and use analytics cookies to count visits' : ''}, which set their own cookies. <a href={u('/cookies')}>Read the cookie policy</a>.</p>
+  <h2 id="consent-h">Cookies</h2>
+  <p id="consent-p">Optional cookies {analytics && analytics.provider === 'ga4' ? 'count visits and play' : 'play'} Spotify and YouTube episodes. <a href={u('/cookies')}>Cookie policy</a></p>
   <fieldset data-consent-choices hidden>
     <legend class="sr">Choose which cookies to allow</legend>
     <label><input type="checkbox" checked disabled> <span><b>Necessary.</b> Remembers this choice on your device. Always on.</span></label>
