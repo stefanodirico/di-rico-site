@@ -41,7 +41,7 @@
   },
   "analytics": {
     "provider": "ga4",
-    "id": "GTM-M4PD69LP",
+    "id": "G-K7B5QT8V64",
     "_help": "Leave both empty for no analytics. provider can be 'goatcounter' (id = your GoatCounter code, cookieless, no consent needed) or 'ga4' (id = G-XXXXXXX or a Google tag GTM-XXXXXXX, loads only after a visitor accepts analytics cookies)."
   },
   "bios": {
