@@ -21,13 +21,15 @@ function loadAnalytics(c) {
     document.head.append(s);
   } else if (p === 'ga4' && c && c.analytics) {
     window.__an = 1;
-    const s = document.createElement('script');
-    s.async = true; s.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(id);
-    document.head.append(s);
+    // A GTM- id is a Google tag container (gtm.js); a G- id is a plain GA4 stream (gtag.js).
+    const gtm = /^GTM-/i.test(id);
     window.dataLayer = window.dataLayer || [];
     window.gtag = function () { window.dataLayer.push(arguments); };
     window.gtag('js', new Date());
-    window.gtag('config', id, { anonymize_ip: true });
+    if (!gtm) window.gtag('config', id, { anonymize_ip: true });
+    const s = document.createElement('script');
+    s.async = true; s.src = 'https://www.googletagmanager.com/' + (gtm ? 'gtm.js' : 'gtag/js') + '?id=' + encodeURIComponent(id);
+    document.head.append(s);
   }
 }
 function loadEmbeds(c) {

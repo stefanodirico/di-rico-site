@@ -40,9 +40,9 @@
     "office": "124 City Road, London, United Kingdom, EC1V 2NX"
   },
   "analytics": {
-    "provider": "",
-    "id": "",
-    "_help": "Leave both empty for no analytics. provider can be 'goatcounter' (id = your GoatCounter code, cookieless, no consent needed) or 'ga4' (id = G-XXXXXXX, loads only after a visitor accepts analytics cookies)."
+    "provider": "ga4",
+    "id": "GTM-M4PD69LP",
+    "_help": "Leave both empty for no analytics. provider can be 'goatcounter' (id = your GoatCounter code, cookieless, no consent needed) or 'ga4' (id = G-XXXXXXX or a Google tag GTM-XXXXXXX, loads only after a visitor accepts analytics cookies)."
   },
   "bios": {
     "short": "Stefano Di Rico FRSA is an award-winning campaigner, speaker and consultant on young people's mental health, education and the route into work. A former YoungMinds Activist, he co-authored a letter to Downing Street signed by more than 15,000 people. He hosts the podcast Creating Your Ladder and studies at Warwick.",
