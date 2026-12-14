@@ -83,6 +83,27 @@ $$('[data-embed-allow]').forEach((b) => b.addEventListener('click', () => {
   save({ ...c, media: true });
 }));
 
+/* ---------- listening stats: Google Analytics events, sent only once a visitor has accepted analytics ---------- */
+const track = (name, params) => { if (window.__an && typeof window.gtag === 'function') window.gtag('event', name, params); };
+// Clicks out to Spotify, Apple, YouTube or the MP3.
+document.addEventListener('click', (e) => {
+  const a = e.target.closest && e.target.closest('[data-listen]');
+  if (a) track('listen_click', { platform: a.dataset.listen, episode: a.dataset.ep || 'show', link_url: a.href });
+});
+// Plays on the site: a start, then 25, 50 and 75 per cent, then the end. Counted once per episode per page view.
+const heard = {};
+$$('audio[data-player]').forEach((au) => {
+  const ep = () => au.dataset.ep || 'unknown';
+  const once = (k, name, extra) => { const id = ep() + ':' + k; if (heard[id]) return; heard[id] = 1; track(name, { episode: ep(), player: au.dataset.player, ...extra }); };
+  au.addEventListener('play', () => once('start', 'podcast_play'));
+  au.addEventListener('timeupdate', () => {
+    if (!au.duration) return;
+    const p = (au.currentTime / au.duration) * 100;
+    [25, 50, 75].forEach((m) => { if (p >= m) once(m, 'podcast_progress', { percent: m }); });
+  });
+  au.addEventListener('ended', () => once('end', 'podcast_complete'));
+});
+
 /* ---------- copy buttons ---------- */
 $$('[data-copy]').forEach((b) => b.addEventListener('click', async () => {
   const src = b.dataset.copy.startsWith('#') ? $(b.dataset.copy).innerText : b.dataset.copy;
@@ -146,6 +167,8 @@ if (deck) {
     if (art && !art.src.endsWith(e.art)) { art.classList.add('swap'); art.src = e.art; art.alt = 'Episode cover: ' + e.guest; art.onload = () => art.classList.remove('swap'); }
     $('[data-r-total]', deck).textContent = fmt(Number(e.secs));
     $('[data-r-page]', deck).href = e.el.href;
+    const sp = $('[data-r-spotify]', deck);
+    if (sp) { sp.href = e.spotify || sp.href; sp.dataset.ep = e.slug; }
     tapes.forEach((t, k) => t.classList.toggle('is-on', k === i));
     // Keep the tape in the recorder visible on the sliding row, without moving the page.
     const li = e.el.closest('li'), row = li && li.closest('.tapes');
@@ -171,7 +194,7 @@ if (deck) {
   };
   const load = (k, play) => {
     i = (k + eps.length) % eps.length;
-    audio.src = eps[i].audio; show(); paint();
+    audio.src = eps[i].audio; audio.dataset.ep = eps[i].slug; show(); paint();
     if (!reduce) { deck.classList.remove('load'); void deck.offsetWidth; deck.classList.add('load'); }
     if (play) audio.play().catch(() => {}); else state();
   };

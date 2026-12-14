@@ -297,6 +297,14 @@ html.view-plain .plain-view{display:block}
 .embed iframe{width:100%;border:0;border-radius:12px}
 .embed p{font-size:.9375rem}
 .embed .btn{background:var(--butter);color:var(--navy)}
+/* Spotify: the main way to listen, so it is the loudest button wherever it appears. */
+.btn.spotify{background:var(--butter);color:var(--navy);border:2px solid var(--navy);font-weight:700}
+.btn.spotify:hover{background:#fff6cc;color:var(--navy)}
+.embed .btn.spotify{border-color:var(--butter)}
+.btn.spotify.big{min-height:56px;padding:0 24px;font-size:1.0625rem;gap:10px;white-space:normal;text-align:left}
+.embed .or{color:var(--baby);margin-top:4px}
+.sp-ico{flex:0 0 auto}
+@media (max-width:860px){.btn.spotify.big{width:100%;justify-content:center;text-align:center}}
 .outlets{columns:2;column-gap:28px}
 .outlets li{break-inside:avoid;padding:8px 0;border-bottom:1px solid var(--rule)}
 .outlets b{font-family:var(--serif);font-size:1.0625rem}
@@ -430,7 +438,8 @@ html.js .book[hidden]{display:none}
 .key .i-pause{display:none}
 .key[aria-pressed="true"] .i-pause{display:inline}
 .key[aria-pressed="true"] .i-play{display:none}
-.key.spot{background:transparent;box-shadow:none;text-decoration:underline;text-underline-offset:3px;font-weight:600}
+.key.spot{background:var(--butter);color:var(--navy);font-weight:700;box-shadow:0 3px 0 rgba(22,38,96,.35);border:2px solid var(--navy)}
+.key.spot:hover{background:#fff6cc}
 .deck.is-live .bars span{animation:eq 1s ease-in-out infinite alternate;animation-delay:var(--d);transform-origin:50% 100%}
 @keyframes eq{from{transform:scaleY(.45)}to{transform:scaleY(1)}}
 .deck.load .screen .scr{animation:load .45s ease-out}

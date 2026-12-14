@@ -1,6 +1,7 @@
 ---
 // The recorder: one player for the whole show. Cover art comes from the feed; audio plays from the feed too.
-import { site, u } from '../lib/site';
+import { u } from '../lib/site';
+import SpotifyIcon from './SpotifyIcon.astro';
 import type { Episode } from '../lib/podcast';
 interface Props { episodes: Episode[] }
 const { episodes } = Astro.props;
@@ -29,8 +30,8 @@ const latest = episodes[0];
       <button type="button" class="key" data-r-fwd aria-label="+30 seconds">+30</button>
       <a class="key" data-r-page href={u('/podcast/' + latest.slug)}>Show notes</a>
     </div>
-    <a class="key spot" href={site.podcast.spotify} rel="noopener">Save on Spotify</a>
+    <a class="key spot" data-r-spotify href={latest.spotify} rel="noopener" data-listen="spotify" data-ep={latest.slug}><SpotifyIcon />Listen on Spotify</a>
   </div>
-  <p class="no-js-only" style="flex:1 1 220px"><a class="key play" href={u('/podcast/' + latest.slug)}>Open the latest episode</a></p>
-  <audio preload="none"></audio>
+  <p class="no-js-only row" style="flex:1 1 220px"><a class="key spot" href={latest.spotify} rel="noopener"><SpotifyIcon />Listen on Spotify</a><a class="key play" href={u('/podcast/' + latest.slug)}>Open the latest episode</a></p>
+  <audio preload="none" data-player="recorder"></audio>
 </div>

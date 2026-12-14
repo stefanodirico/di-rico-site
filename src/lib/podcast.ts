@@ -4,11 +4,15 @@ import { XMLParser } from 'fast-xml-parser';
 import sanitizeHtml from 'sanitize-html';
 import { site, podcastExtras, ORIGIN } from './site';
 
+const spotifyEpisode = (id?: string) => (id ? `https://open.spotify.com/episode/${String(id).replace(/^.*episode\//, '').split(/[?#]/)[0]}` : '');
+
 export interface Episode {
   guid: string; number: number; slug: string; guest: string; headline: string; fullTitle: string;
   line: string; date: Date; dateLabel: string; isoDate: string; duration: string; seconds: number;
   durationLabel: string; isoDuration: string; audio: string; image?: string; link?: string;
   html: string; text: string; youtubeId?: string;
+  /** The episode on Spotify when its id is in content/podcast.json, otherwise the show. */
+  spotify: string; spotifyIsEpisode: boolean;
 }
 
 const slugify = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -71,6 +75,7 @@ function shape(show: any, raw: any[]): { show: any; episodes: Episode[] } {
       durationLabel: (hrs ? `${hrs} hr ` : '') + `${mins} min`,
       isoDuration: `PT${hrs ? hrs + 'H' : ''}${Math.floor((s % 3600) / 60)}M${s % 60}S`,
       audio: r.audio, image: r.image, link: r.link, html, text, youtubeId: extra.youtubeId,
+      spotify: spotifyEpisode(extra.spotify) || site.podcast.spotify, spotifyIsEpisode: !!extra.spotify,
     } as Episode;
   });
   return { show, episodes: episodes.reverse() };

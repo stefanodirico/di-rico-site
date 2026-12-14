@@ -1,15 +1,19 @@
 ---
 // Every destination the old podcast site (creatingyourladder.podcast.di-rico.com) linked to, in the same two groups.
+// Spotify comes first and stands out: plays there are the ones that count most.
 import { site } from '../lib/site';
+import SpotifyIcon from './SpotifyIcon.astro';
+interface Props { spotify?: string; ep?: string }
 const p = site.podcast;
+const { spotify = p.spotify, ep = '' } = Astro.props;
 ---
 <div class="listen">
   <div>
     <h2 class="hand">Listen on</h2>
     <p class="row">
-      <a class="ghost" href={p.youtube} rel="noopener">YouTube</a>
-      <a class="ghost" href={p.spotify} rel="noopener">Spotify</a>
-      <a class="ghost" href={p.apple} rel="noopener">Apple Podcasts</a>
+      <a class="btn spotify" href={spotify} rel="noopener" data-listen="spotify" data-ep={ep}><SpotifyIcon />Spotify</a>
+      <a class="ghost" href={p.youtube} rel="noopener" data-listen="youtube" data-ep={ep}>YouTube</a>
+      <a class="ghost" href={p.apple} rel="noopener" data-listen="apple" data-ep={ep}>Apple Podcasts</a>
     </p>
   </div>
   <div>

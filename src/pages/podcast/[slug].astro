@@ -1,6 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import Listen from '../../components/Listen.astro';
+import SpotifyIcon from '../../components/SpotifyIcon.astro';
 import { site, u, getTranscript, ORIGIN } from '../../lib/site';
 import { getPodcast } from '../../lib/podcast';
 import { series, crumbs, PERSON_ID, SERIES_ID } from '../../lib/schema';
@@ -45,21 +46,22 @@ const video = ep.youtubeId ? [{
 
     <section class="embed" aria-label="Listen to this episode">
       <p class="dot" style="color:#fff;font-size:1.125rem">EP {String(ep.number).padStart(2, '0')} · {ep.guest}</p>
-      <audio class="audio" controls preload="none" src={ep.audio}>
+      <a class="btn spotify big" href={ep.spotify} rel="noopener" data-listen="spotify" data-ep={ep.slug}><SpotifyIcon size={24} />Listen on Spotify</a>
+      <p class="or">Or play it here:</p>
+      <audio class="audio" controls preload="none" src={ep.audio} data-ep={ep.slug} data-player="episode-page">
         <a href={ep.audio}>Download the audio (MP3)</a>
       </audio>
       <p class="row" style="gap:8px 18px">
-        <a href={site.podcast.spotify} rel="noopener" style="color:var(--baby)">Spotify</a>
-        <a href={site.podcast.apple} rel="noopener" style="color:var(--baby)">Apple Podcasts</a>
-        <a href={site.podcast.youtube} rel="noopener" style="color:var(--baby)">YouTube</a>
-        <a href={ep.audio} style="color:var(--baby)">Download MP3</a>
+        <a href={site.podcast.apple} rel="noopener" style="color:var(--baby)" data-listen="apple" data-ep={ep.slug}>Apple Podcasts</a>
+        <a href={ep.youtubeId ? `https://www.youtube.com/watch?v=${ep.youtubeId}` : site.podcast.youtube} rel="noopener" style="color:var(--baby)" data-listen="youtube" data-ep={ep.slug}>YouTube</a>
+        <a href={ep.audio} style="color:var(--baby)" data-listen="download" data-ep={ep.slug}>Download MP3</a>
       </p>
     </section>
 
     {ep.youtubeId && (
       <section class="embed" style="margin-top:24px" data-embed data-src={`https://www.youtube-nocookie.com/embed/${ep.youtubeId}`} data-title={`Video: ${ep.guest} on Creating Your Ladder`} data-height="420">
         <p class="ph">The YouTube player sets its own cookies, so it only loads if you allow embedded media.</p>
-        <p class="ph row"><button type="button" class="btn js-only" data-embed-allow>Allow and load the video</button><a class="ghost" href={`https://www.youtube.com/watch?v=${ep.youtubeId}`} rel="noopener">Watch on YouTube instead</a></p>
+        <p class="ph row"><button type="button" class="btn js-only" data-embed-allow>Allow and load the video</button><a class="ghost" href={`https://www.youtube.com/watch?v=${ep.youtubeId}`} rel="noopener" data-listen="youtube" data-ep={ep.slug}>Watch on YouTube instead</a></p>
       </section>
     )}
 
@@ -86,7 +88,7 @@ const video = ep.youtubeId ? [{
             <li><a href={u('/podcast')}>All episodes</a></li>
           </ul>
         </div>
-        <div class="panel"><Listen /></div>
+        <div class="panel"><Listen spotify={ep.spotify} ep={ep.slug} /></div>
       </aside>
     </div>
   </div>

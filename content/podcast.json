@@ -1,6 +1,7 @@
 {
-  "_help": "Optional extras per episode, keyed by the episode page slug (the last part of its web address, for example peter-wood). 'line' is the one-line hook on the tape shelf. 'youtubeId' adds a YouTube video (loads only after consent). Transcripts go in content/transcripts/<slug>.md.",
+  "_help": "Optional extras per episode, keyed by the episode page slug (the last part of its web address, for example peter-wood). 'line' is the one-line hook on the tape shelf. 'spotify' is the episode's Spotify link or id (open.spotify.com/episode/...): the Spotify buttons then go straight to the episode instead of the show. 'youtubeId' adds a YouTube video (loads only after consent). Transcripts go in content/transcripts/<slug>.md.",
   "episodes": {
+    "conor-warren": { "spotify": "7k4HnCeAlonwaQenKDGkRf" },
     "peter-wood": { "line": "He has never written a CV, and at 25 he is CEO of a private equity-backed business." },
     "adam-raillard": { "line": "At 17, he sent 350 cold emails to get into London Fashion Week." },
     "alice-mazon": { "line": "Five years campaigning against Big Food, and school assemblies still scare her." }
