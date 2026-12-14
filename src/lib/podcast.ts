@@ -14,7 +14,7 @@ export interface Episode {
   durationLabel: string; isoDuration: string; audio: string; image?: string; link?: string;
   html: string; text: string; youtubeId?: string;
   /** The episode on Spotify when its id is in content/podcast.json, otherwise the show. */
-  spotify: string; spotifyIsEpisode: boolean;
+  spotify: string; spotifyIsEpisode: boolean; spotifyId?: string;
   /** The episode on Apple Podcasts and YouTube when known, otherwise the show. */
   apple: string; appleIsEpisode: boolean; youtube: string; youtubeIsEpisode: boolean;
   /** Where the show notes came from (youtube, rss, ...), and the RSS original. */
@@ -82,6 +82,7 @@ function shape(show: any, raw: any[]): { show: any; episodes: Episode[] } {
       isoDuration: `PT${hrs ? hrs + 'H' : ''}${Math.floor((s % 3600) / 60)}M${s % 60}S`,
       audio: r.audio, image: r.image, link: r.link, html, text, youtubeId: extra.youtubeId,
       spotify: spotifyEpisode(extra.spotify) || site.podcast.spotify, spotifyIsEpisode: !!extra.spotify,
+      spotifyId: extra.spotify ? spotifyEpisode(extra.spotify).split('/').pop() : undefined, _pinnedApple: extra.apple,
       apple: site.podcast.apple, appleIsEpisode: false, youtube: site.podcast.youtube, youtubeIsEpisode: false,
       notesFrom: 'rss', rssHtml: html, _pinnedYouTube: extra.youtubeId, _notesOrder: extra.showNotes,
     } as Episode;
@@ -94,7 +95,7 @@ async function enrich(p: { show: any; episodes: Episode[] }) {
   const { youtube, apple } = await getPlatforms();
   const order: string[] = [].concat(podcastSettings.showNotes?.sources || ['rss']);
   for (const ep of p.episodes as any[]) {
-    const track = apple[ep.guid];
+    const track = (String(ep._pinnedApple || '').match(/(\d{6,})$|[?&]i=(\d+)/) || []).slice(1).find(Boolean) || apple[ep.guid];
     if (track) { ep.apple = appleEpisodeUrl(track); ep.appleIsEpisode = true; }
     const video = matchVideo(youtube, ep.guest, ep.date, ep._pinnedYouTube);
     if (video) { ep.youtubeId = video.id; ep.youtube = `https://www.youtube.com/watch?v=${video.id}`; ep.youtubeIsEpisode = true; }
@@ -103,10 +104,19 @@ async function enrich(p: { show: any; episodes: Episode[] }) {
       ep._notesOrder ? [].concat(ep._notesOrder) : order,
     );
     ep.html = notes.html; ep.text = notes.text; ep.notesFrom = notes.from;
-    delete ep._pinnedYouTube; delete ep._notesOrder;
+    delete ep._pinnedYouTube; delete ep._pinnedApple; delete ep._notesOrder;
     console.log(`[podcast] ${ep.slug}: notes from ${notes.from}; Apple ${ep.appleIsEpisode ? 'episode' : 'show'}; YouTube ${ep.youtubeIsEpisode ? ep.youtubeId : 'show'}; Spotify ${ep.spotifyIsEpisode ? 'episode' : 'show'}`);
   }
   return p;
+}
+
+const slugOf = (title: string) => slugify(String(title).split('|')[0].replace(/\s+on Creating Your Ladder.*$/i, '').trim());
+/** Episode slugs on the live site now (from /podcast/episodes.json), so a stale feed can't remove a page. */
+async function liveSlugs(): Promise<string[]> {
+  try {
+    const r = await fetch(ORIGIN + '/podcast/episodes.json', { signal: AbortSignal.timeout(10000), cache: 'no-store' });
+    return r.ok ? ((await r.json()).episodes || []) : [];
+  } catch { return []; }
 }
 
 let memo: Promise<{ show: any; episodes: Episode[] }> | null = null;
@@ -114,11 +124,23 @@ export function getPodcast() {
   if (memo) return memo;
   memo = (async () => {
     try {
-      const res = await fetch(site.podcast.rss, { signal: AbortSignal.timeout(15000) });
-      if (!res.ok) throw new Error('HTTP ' + res.status);
-      const xml = new XMLParser({ ignoreAttributes: false, attributeNamePrefix: '@_', cdataPropName: false as any }).parse(await res.text());
-      const ch = xml.rss.channel;
-      const items = Array.isArray(ch.item) ? ch.item : [ch.item].filter(Boolean);
+      // The feed's CDN sometimes serves an older copy. Episodes already on the live site must never vanish:
+      // retry a few times, and if one is still missing, fail the build so the live site stays as it is.
+      const live = await liveSlugs();
+      let ch: any, items: any[] = [], missing: string[] = [];
+      for (let attempt = 1; attempt <= 4; attempt++) {
+        const res = await fetch(site.podcast.rss + (attempt > 1 ? `?fresh=${Date.now()}` : ''), { signal: AbortSignal.timeout(15000), cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const xml = new XMLParser({ ignoreAttributes: false, attributeNamePrefix: '@_', cdataPropName: false as any }).parse(await res.text());
+        ch = xml.rss.channel;
+        items = Array.isArray(ch.item) ? ch.item : [ch.item].filter(Boolean);
+        const got = new Set(items.map((it: any) => slugOf(txt(it.title))));
+        missing = live.filter((s) => !got.has(s));
+        if (!missing.length) break;
+        console.warn(`[podcast] feed attempt ${attempt} is missing ${missing.join(', ')}; retrying`);
+        await new Promise((r) => setTimeout(r, 15000));
+      }
+      if (missing.length) { console.error(`[podcast] the feed keeps leaving out ${missing.join(', ')}, which are live; stopping so the live site stays as it is`); process.exit(1); }
       if (!items.length) throw new Error('feed has no episodes');
       const raw = items.map((it: any) => ({
         guid: txt(it.guid), title: txt(it.title), pubDate: txt(it.pubDate), duration: txt(it['itunes:duration']),

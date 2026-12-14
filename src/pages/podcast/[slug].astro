@@ -61,7 +61,12 @@ const video = ep.youtubeId ? [{
       </p>
     </section>
 
-    {ep.youtubeId && (
+    {ep.spotifyIsEpisode ? (
+      <section class="embed" style="margin-top:24px" data-embed data-src={`https://open.spotify.com/embed/episode/${ep.spotifyId}/video`} data-title={`Spotify: ${ep.guest} on Creating Your Ladder`} data-height="351">
+        <p class="ph">The Spotify player sets its own cookies, so it only loads if you allow embedded media.</p>
+        <p class="ph row"><button type="button" class="btn js-only" data-embed-allow>Allow and load the player</button><a class="ghost" href={ep.spotify} rel="noopener" {...track('spotify')}>Open in Spotify instead</a></p>
+      </section>
+    ) : ep.youtubeId && (
       <section class="embed" style="margin-top:24px" data-embed data-src={`https://www.youtube-nocookie.com/embed/${ep.youtubeId}`} data-title={`Video: ${ep.guest} on Creating Your Ladder`} data-height="420">
         <p class="ph">The YouTube player sets its own cookies, so it only loads if you allow embedded media.</p>
         <p class="ph row"><button type="button" class="btn js-only" data-embed-allow>Allow and load the video</button><a class="ghost" href={`https://www.youtube.com/watch?v=${ep.youtubeId}`} rel="noopener" {...track('youtube')}>Watch on YouTube instead</a></p>
