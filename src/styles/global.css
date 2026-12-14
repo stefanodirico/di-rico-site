@@ -302,7 +302,6 @@ html.view-plain .plain-view{display:block}
 .btn.spotify:hover{background:#fff6cc;color:var(--navy)}
 .embed .btn.spotify{border-color:var(--butter)}
 .btn.spotify.big{min-height:56px;padding:0 24px;font-size:1.0625rem;gap:10px;white-space:normal;text-align:left}
-.embed .or{color:var(--baby);margin-top:4px}
 .sp-ico{flex:0 0 auto}
 @media (max-width:860px){.btn.spotify.big{width:100%;justify-content:center;text-align:center}}
 .outlets{columns:2;column-gap:28px}

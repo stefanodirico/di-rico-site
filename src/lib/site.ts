@@ -11,7 +11,8 @@ export const ladder: any[] = read('ladder.json').rungs;
 export const speaking = read('speaking.json');
 export const media = read('media.json');
 export const photosMeta: Record<string, { alt: string; caption?: string }> = read('photos.json');
-export const podcastExtras: Record<string, any> = read('podcast.json').episodes || {};
+export const podcastSettings: Record<string, any> = read('podcast.json');
+export const podcastExtras: Record<string, any> = podcastSettings.episodes || {};
 
 declare const __LIVE__: boolean;
 export const LIVE: boolean = __LIVE__;

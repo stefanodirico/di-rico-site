@@ -2,7 +2,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { XMLParser } from 'fast-xml-parser';
 import sanitizeHtml from 'sanitize-html';
-import { site, podcastExtras, ORIGIN } from './site';
+import { site, podcastExtras, podcastSettings, ORIGIN } from './site';
+import { getPlatforms, matchVideo, appleEpisodeUrl } from './platforms';
+import { resolveNotes } from './shownotes';
 
 const spotifyEpisode = (id?: string) => (id ? `https://open.spotify.com/episode/${String(id).replace(/^.*episode\//, '').split(/[?#]/)[0]}` : '');
 
@@ -13,6 +15,10 @@ export interface Episode {
   html: string; text: string; youtubeId?: string;
   /** The episode on Spotify when its id is in content/podcast.json, otherwise the show. */
   spotify: string; spotifyIsEpisode: boolean;
+  /** The episode on Apple Podcasts and YouTube when known, otherwise the show. */
+  apple: string; appleIsEpisode: boolean; youtube: string; youtubeIsEpisode: boolean;
+  /** Where the show notes came from (youtube, rss, ...), and the RSS original. */
+  notesFrom: string; rssHtml: string;
 }
 
 const slugify = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -76,9 +82,31 @@ function shape(show: any, raw: any[]): { show: any; episodes: Episode[] } {
       isoDuration: `PT${hrs ? hrs + 'H' : ''}${Math.floor((s % 3600) / 60)}M${s % 60}S`,
       audio: r.audio, image: r.image, link: r.link, html, text, youtubeId: extra.youtubeId,
       spotify: spotifyEpisode(extra.spotify) || site.podcast.spotify, spotifyIsEpisode: !!extra.spotify,
+      apple: site.podcast.apple, appleIsEpisode: false, youtube: site.podcast.youtube, youtubeIsEpisode: false,
+      notesFrom: 'rss', rssHtml: html, _pinnedYouTube: extra.youtubeId, _notesOrder: extra.showNotes,
     } as Episode;
   });
   return { show, episodes: episodes.reverse() };
+}
+
+/** Adds each episode's Apple and YouTube links, and its show notes from the source set in content/podcast.json. */
+async function enrich(p: { show: any; episodes: Episode[] }) {
+  const { youtube, apple } = await getPlatforms();
+  const order: string[] = [].concat(podcastSettings.showNotes?.sources || ['rss']);
+  for (const ep of p.episodes as any[]) {
+    const track = apple[ep.guid];
+    if (track) { ep.apple = appleEpisodeUrl(track); ep.appleIsEpisode = true; }
+    const video = matchVideo(youtube, ep.guest, ep.date, ep._pinnedYouTube);
+    if (video) { ep.youtubeId = video.id; ep.youtube = `https://www.youtube.com/watch?v=${video.id}`; ep.youtubeIsEpisode = true; }
+    const notes = resolveNotes(
+      { slug: ep.slug, epName: `${ep.guest}: ${ep.headline}`, rss: { html: ep.html, text: ep.text }, youtube: video },
+      ep._notesOrder ? [].concat(ep._notesOrder) : order,
+    );
+    ep.html = notes.html; ep.text = notes.text; ep.notesFrom = notes.from;
+    delete ep._pinnedYouTube; delete ep._notesOrder;
+    console.log(`[podcast] ${ep.slug}: notes from ${notes.from}; Apple ${ep.appleIsEpisode ? 'episode' : 'show'}; YouTube ${ep.youtubeIsEpisode ? ep.youtubeId : 'show'}; Spotify ${ep.spotifyIsEpisode ? 'episode' : 'show'}`);
+  }
+  return p;
 }
 
 let memo: Promise<{ show: any; episodes: Episode[] }> | null = null;
@@ -98,11 +126,11 @@ export function getPodcast() {
         episode: txt(it['itunes:episode']), description: txt(it.description),
       }));
       console.log(`[podcast] ${raw.length} episodes from the live RSS feed`);
-      return shape({ title: txt(ch.title), description: txt(ch.description), image: ch['itunes:image']?.['@_href'] }, raw);
+      return enrich(shape({ title: txt(ch.title), description: txt(ch.description), image: ch['itunes:image']?.['@_href'] }, raw));
     } catch (e: any) {
       console.warn(`[podcast] live feed unavailable (${e.message}); using content/podcast-cache.json`);
       const c = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'content', 'podcast-cache.json'), 'utf8'));
-      return shape(c.show, c.episodes);
+      return enrich(shape(c.show, c.episodes));
     }
   })();
   return memo;

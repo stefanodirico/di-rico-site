@@ -3,17 +3,17 @@
 // Spotify comes first and stands out: plays there are the ones that count most.
 import { site } from '../lib/site';
 import SpotifyIcon from './SpotifyIcon.astro';
-interface Props { spotify?: string; ep?: string }
+interface Props { spotify?: string; apple?: string; youtube?: string; ep?: string; epName?: string }
 const p = site.podcast;
-const { spotify = p.spotify, ep = '' } = Astro.props;
+const { spotify = p.spotify, apple = p.apple, youtube = p.youtube, ep = '', epName = '' } = Astro.props;
 ---
 <div class="listen">
   <div>
     <h2 class="hand">Listen on</h2>
     <p class="row">
-      <a class="btn spotify" href={spotify} rel="noopener" data-listen="spotify" data-ep={ep}><SpotifyIcon />Spotify</a>
-      <a class="ghost" href={p.youtube} rel="noopener" data-listen="youtube" data-ep={ep}>YouTube</a>
-      <a class="ghost" href={p.apple} rel="noopener" data-listen="apple" data-ep={ep}>Apple Podcasts</a>
+      <a class="btn spotify" href={spotify} rel="noopener" data-listen="spotify" data-ep={ep} data-ep-name={epName}><SpotifyIcon />Spotify</a>
+      <a class="ghost" href={youtube} rel="noopener" data-listen="youtube" data-ep={ep} data-ep-name={epName}>YouTube</a>
+      <a class="ghost" href={apple} rel="noopener" data-listen="apple" data-ep={ep} data-ep-name={epName}>Apple Podcasts</a>
     </p>
   </div>
   <div>

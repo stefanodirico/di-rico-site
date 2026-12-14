@@ -14,6 +14,10 @@ const { ep, newer, older } = Astro.props;
 const { show } = await getPodcast();
 const transcript = getTranscript(ep.slug);
 const path = `/podcast/${ep.slug}/`;
+const epName = `${ep.guest}: ${ep.headline}`;
+// Every listen link carries the platform and episode for Google Analytics (see src/scripts/site.js).
+const track = (platform: string) => ({ 'data-listen': platform, 'data-ep': ep.slug, 'data-ep-name': epName });
+const sameAs = [ep.spotifyIsEpisode && ep.spotify, ep.appleIsEpisode && ep.apple, ep.youtubeIsEpisode && ep.youtube].filter(Boolean);
 const desc = (ep.text.length > 155 ? ep.text.slice(0, 152).replace(/\s+\S*$/, '') + '...' : ep.text);
 const title = `${ep.guest}: ${ep.headline}`.length > 44 ? `${ep.guest} | Creating Your Ladder podcast` : `${ep.guest}: ${ep.headline} | Creating Your Ladder`;
 const episode: any = {
@@ -21,6 +25,7 @@ const episode: any = {
   name: `${ep.guest}: ${ep.headline}`, alternateName: ep.fullTitle, episodeNumber: ep.number,
   datePublished: ep.isoDate, duration: ep.isoDuration, description: ep.text.slice(0, 600), inLanguage: 'en-GB',
   partOfSeries: { '@id': SERIES_ID }, author: { '@id': PERSON_ID },
+  ...(sameAs.length ? { sameAs } : {}),
   associatedMedia: { '@type': 'AudioObject', contentUrl: ep.audio, encodingFormat: 'audio/mpeg', duration: ep.isoDuration },
   ...(ep.image ? { image: ep.image } : {}),
   ...(transcript ? { transcript: transcript.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim() } : {}),
@@ -44,24 +49,23 @@ const video = ep.youtubeId ? [{
       </div>
     </header>
 
-    <section class="embed" aria-label="Listen to this episode">
-      <p class="dot" style="color:#fff;font-size:1.125rem">EP {String(ep.number).padStart(2, '0')} · {ep.guest}</p>
-      <a class="btn spotify big" href={ep.spotify} rel="noopener" data-listen="spotify" data-ep={ep.slug}><SpotifyIcon size={24} />Listen on Spotify</a>
-      <p class="or">Or play it here:</p>
-      <audio class="audio" controls preload="none" src={ep.audio} data-ep={ep.slug} data-player="episode-page">
-        <a href={ep.audio}>Download the audio (MP3)</a>
-      </audio>
+    <section class="embed" aria-labelledby="listen-h">
+      <h2 id="listen-h" class="dot" style="color:#fff;font-size:1.125rem;font-weight:400">EP {String(ep.number).padStart(2, '0')} · Listen to {ep.guest}</h2>
+      <a class="btn spotify big" href={ep.spotify} rel="noopener" {...track('spotify')}><SpotifyIcon size={24} />Listen on Spotify</a>
+      <p class="row" style="gap:10px">
+        <a class="ghost" href={ep.apple} rel="noopener" {...track('apple')}>Apple Podcasts</a>
+        <a class="ghost" href={ep.youtube} rel="noopener" {...track('youtube')}>{ep.youtubeIsEpisode ? 'Watch on YouTube' : 'YouTube'}</a>
+      </p>
       <p class="row" style="gap:8px 18px">
-        <a href={site.podcast.apple} rel="noopener" style="color:var(--baby)" data-listen="apple" data-ep={ep.slug}>Apple Podcasts</a>
-        <a href={ep.youtubeId ? `https://www.youtube.com/watch?v=${ep.youtubeId}` : site.podcast.youtube} rel="noopener" style="color:var(--baby)" data-listen="youtube" data-ep={ep.slug}>YouTube</a>
-        <a href={ep.audio} style="color:var(--baby)" data-listen="download" data-ep={ep.slug}>Download MP3</a>
+        <a href={ep.audio} style="color:var(--baby)" {...track('download')}>Download MP3</a>
+        <a href={site.podcast.rss} style="color:var(--baby)" {...track('rss')}>RSS feed for other apps</a>
       </p>
     </section>
 
     {ep.youtubeId && (
       <section class="embed" style="margin-top:24px" data-embed data-src={`https://www.youtube-nocookie.com/embed/${ep.youtubeId}`} data-title={`Video: ${ep.guest} on Creating Your Ladder`} data-height="420">
         <p class="ph">The YouTube player sets its own cookies, so it only loads if you allow embedded media.</p>
-        <p class="ph row"><button type="button" class="btn js-only" data-embed-allow>Allow and load the video</button><a class="ghost" href={`https://www.youtube.com/watch?v=${ep.youtubeId}`} rel="noopener" data-listen="youtube" data-ep={ep.slug}>Watch on YouTube instead</a></p>
+        <p class="ph row"><button type="button" class="btn js-only" data-embed-allow>Allow and load the video</button><a class="ghost" href={`https://www.youtube.com/watch?v=${ep.youtubeId}`} rel="noopener" {...track('youtube')}>Watch on YouTube instead</a></p>
       </section>
     )}
 
@@ -88,7 +92,7 @@ const video = ep.youtubeId ? [{
             <li><a href={u('/podcast')}>All episodes</a></li>
           </ul>
         </div>
-        <div class="panel"><Listen spotify={ep.spotify} ep={ep.slug} /></div>
+        <div class="panel"><Listen spotify={ep.spotify} apple={ep.apple} youtube={ep.youtube} ep={ep.slug} epName={epName} /></div>
       </aside>
     </div>
   </div>

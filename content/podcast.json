@@ -1,9 +1,11 @@
 {
-  "_help": "Optional extras per episode, keyed by the episode page slug (the last part of its web address, for example peter-wood). 'line' is the one-line hook on the tape shelf. 'spotify' is the episode's Spotify link or id (open.spotify.com/episode/...): the Spotify buttons then go straight to the episode instead of the show. 'youtubeId' adds a YouTube video (loads only after consent). Transcripts go in content/transcripts/<slug>.md.",
+  "_help": "Episode pages. 'showNotes.sources' is where show notes come from, first choice first: 'youtube' (the video's description) or 'rss' (the podcast feed). Later, 'substack'. If a source has nothing for an episode, the next one is used, and the RSS feed is always the last resort. Per episode, keyed by the page slug (the last part of its web address, for example peter-wood): 'line' is the one-line hook on the tape shelf; 'spotify' is the episode's Spotify link or id, so Spotify buttons go straight to the episode; 'youtubeId' pins the episode's YouTube video (otherwise it is matched by the guest's name); 'showNotes' overrides the source for that episode. Apple Podcasts links are found automatically. Transcripts go in content/transcripts/<slug>.md.",
+  "showNotes": { "sources": ["youtube", "rss"] },
   "episodes": {
-    "conor-warren": { "spotify": "7k4HnCeAlonwaQenKDGkRf" },
-    "peter-wood": { "line": "He has never written a CV, and at 25 he is CEO of a private equity-backed business." },
-    "adam-raillard": { "line": "At 17, he sent 350 cold emails to get into London Fashion Week." },
-    "alice-mazon": { "line": "Five years campaigning against Big Food, and school assemblies still scare her." }
+    "conor-warren": { "spotify": "7k4HnCeAlonwaQenKDGkRf", "youtubeId": "qAwaKAez4fE" },
+    "tanya-mehta": { "youtubeId": "Z_YpFxCGBnY" },
+    "peter-wood": { "line": "He has never written a CV, and at 25 he is CEO of a private equity-backed business.", "youtubeId": "QXCXb4Z56as" },
+    "adam-raillard": { "line": "At 17, he sent 350 cold emails to get into London Fashion Week.", "youtubeId": "L9vvAGM3mnU" },
+    "alice-mazon": { "line": "Five years campaigning against Big Food, and school assemblies still scare her.", "youtubeId": "u1aaeyrl1Xk", "showNotes": "rss" }
   }
 }
